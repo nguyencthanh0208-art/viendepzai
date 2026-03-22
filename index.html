@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI LÀ GIÁN ĐIỆP - Pro Version</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: rgba(20, 20, 40, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(102, 126, 234, 0.3);
+            padding: 30px;
+            color: #fff;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title-section {
+            flex: 1;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 2em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px rgba(102, 126, 234, 0.3); }
+            50% { text-shadow: 0 0 20px rgba(102, 126, 234, 0.6); }
+        }
+
+        .subtitle {
+            font-size: 0.85em;
+            color: #b0b8ff;
+        }
+
+        .keyboard-shortcuts {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .shortcut-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.3);
+            border: 2px solid rgba(102, 126, 234, 0.6);
+            color: #667eea;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .shortcut-btn:hover {
+            background: rgba(102, 126, 234, 0.6);
+            transform: scale(1.1);
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+            color: #b0b8ff;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 10px;
+            background: rgba(102, 126, 234, 0.1);
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.2);
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.3);
+        }
+
+        input::placeholder {
+            color: #7a8bb0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 100px;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        button:hover:before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #fff;
+        }
+
+        .btn-sm {
+            flex: none;
+            padding: 8px 16px;
+            font-size: 0.85em;
+            min-width: 80px;
+        }
+
+        .player-name {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 30px 0 20px;
+            text-align: center;
+            animation: bounce 0.6s ease-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .word-display {
+            background: linear-gradient(135deg, rgba(245, 87, 108, 0.2) 0%, rgba(240, 147, 251, 0.2) 100%);
+            border: 2px solid rgba(245, 87, 108, 0.5);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .word-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(245, 87, 108, 0.1) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .word-label {
+            font-size: 0.9em;
+            color: #b0b8ff;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .word-text {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #fff;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 30px rgba(245, 87, 108, 0.5);
+            animation: slideInDown 0.6s ease-out;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .order-list {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .order-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .order-list::-webkit-scrollbar-track {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+        }
+
+        .order-list::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 10px;
+        }
+
+        .order-text {
+            color: #b0b8ff;
+            font-size: 1.1em;
+            font-weight: 500;
+            line-height: 1.8;
+            word-break: break-all;
+        }
+
+        .players-scroll {
+            max-height: 350px;
+            overflow-y: auto;
+            margin: 20px 0;
+            padding-right: 10px;
+        }
+
+        .players-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .players-scroll::-webkit-scrollbar-track {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+        }
+
+        .players-scroll::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 10px;
+        }
+
+        .player-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .player-item:hover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .player-item.eliminated {
+            opacity: 0.5;
+            background: rgba(100, 100, 100, 0.1);
+            border-color: rgba(100, 100, 100, 0.3);
+        }
+
+        .player-name-text {
+            font-weight: bold;
+            color: #fff;
+            font-size: 1.1em;
+        }
+
+        .player-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .player-input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .player-input-group input {
+            flex: 1;
+        }
+
+        .status-text {
+            text-align: center;
+            font-size: 1.1em;
+            color: #b0b8ff;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-text {
+            background: rgba(102, 126, 234, 0.15);
+            border: 2px solid rgba(102, 126, 234, 0.4);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #fff;
+            font-size: 0.95em;
+            line-height: 1.6;
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .result-name {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: #fff;
+            margin: 0 3px;
+        }
+
+        .badge.spy {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .badge.white {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .badge.civilian {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .leaderboard {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .leaderboard-rank {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            width: 40px;
+            text-align: center;
+        }
+
+        .leaderboard-name {
+            flex: 1;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .leaderboard-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: rgba(20, 20, 40, 0.98);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            color: #b0b8ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #f5576c;
+        }
+
+        .info-box {
+            background: rgba(79, 172, 254, 0.1);
+            border-left: 4px solid #4facfe;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #b0b8ff;
+            font-size: 0.95em;
+        }
+
+        .win-message {
+            background: linear-gradient(135deg, rgba(67, 233, 123, 0.2) 0%, rgba(56, 249, 215, 0.2) 100%);
+            border: 2px solid #43e97b;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #43e97b;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .lose-message {
+            background: linear-gradient(135deg, rgba(245, 87, 108, 0.2) 0%, rgba(240, 147, 251, 0.2) 100%);
+            border: 2px solid #f5576c;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #f5576c;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 20px;
+                padding: 20px;
+            }
+
+            .title {
+                font-size: 1.5em;
+            }
+
+            .word-text {
+                font-size: 2.5em;
+            }
+
+            button {
+                padding: 12px 16px;
+                font-size: 0.85em;
+            }
+
+            .player-name {
+                font-size: 1.5em;
+            }
+
+            .keyboard-shortcuts {
+                top: 5px;
+                right: 5px;
+            }
+
+            .shortcut-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 0.8em;
+            }
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 120px;
+            background-color: #667eea;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -60px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85em;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Keyboard Shortcuts -->
+    <div class="keyboard-shortcuts">
+        <div class="tooltip">
+            <button class="shortcut-btn" onclick="toggleLeaderboard()" title="Bảng xếp hạng (L)">🏆</button>
+            <span class="tooltiptext">Bảng xếp hạng</span>
+        </div>
+        <div class="tooltip">
+            <button class="shortcut-btn" onclick="toggleKeywords()" title="Xem từ (K)">🔑</button>
+            <span class="tooltiptext">Xem từ</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="title-section">
+                <h1 class="title">🕵️ AI LÀ GIÁN ĐIỆP</h1>
+                <p class="subtitle">Pro Version 2.0</p>
+            </div>
+        </div>
+
+        <!-- Screen 1: Main Menu -->
+        <div class="screen active" id="mainMenu">
+            <div class="input-group">
+                <label>👥 Tổng số người chơi</label>
+                <input type="number" id="totalPlayers" min="3" max="20" value="4">
+            </div>
+            <div class="input-group">
+                <label>🕵️ Số Gián Điệp</label>
+                <input type="number" id="spyCount" min="1" max="10" value="1">
+            </div>
+            <div class="input-group">
+                <label>👽 Số Mũ Trắng</label>
+                <input type="number" id="whiteCount" min="0" max="10" value="1">
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="goToNameInput()">TIẾP TỤC ➜</button>
+            </div>
+            <div class="button-group" style="margin-top: 10px;">
+                <button class="btn-secondary" onclick="toggleLeaderboard()">🏆 BẢNG XẾP HẠNG</button>
+            </div>
+        </div>
+
+        <!-- Screen 2: Name Input -->
+        <div class="screen" id="nameInput">
+            <div class="info-box">
+                ℹ️ Nhập tên người chơi (hoặc để trống để dùng tên mặc định)
+            </div>
+            <div class="players-scroll" id="nameInputContainer"></div>
+            <div class="button-group">
+                <button class="btn-success btn-sm" onclick="addPlayer()">➕ THÊM</button>
+                <button class="btn-danger btn-sm" onclick="removePlayer()">➖ BỚT</button>
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="goToMainMenu()">⬅ QUAY LẠI</button>
+                <button class="btn-primary" onclick="startGame()">BẮT ĐẦU 🎮</button>
+            </div>
+        </div>
+
+        <!-- Screen 3: Word Reveal -->
+        <div class="screen" id="wordReveal">
+            <p class="player-name" id="playerNameDisplay">Người chơi</p>
+            <p class="status-text" id="statusText">🔐 Chuyền máy để xem từ bí mật</p>
+            <div class="word-display" id="wordDisplay" style="display:none;">
+                <div class="word-label">TỪ CỦA BẠN LÀ:</div>
+                <div class="word-text" id="wordText">?</div>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" id="revealBtn" onclick="revealWord()">👀 XEM TỪ</button>
+                <button class="btn-success" id="nextBtn" onclick="nextPlayer()" style="display:none;">✓ ĐÃ NHỚ</button>
+            </div>
+        </div>
+
+        <!-- Screen 4: Discussion -->
+        <div class="screen" id="discussion">
+            <h2 style="text-align:center; margin-bottom:20px;">📋 THỨ TỰ PHÁT BIỂU</h2>
+            <div class="order-list">
+                <div class="order-text" id="orderList">Đang tải...</div>
+            </div>
+            <h2 style="text-align:center; margin:30px 0 20px; font-size:1.2em;">🎯 LOẠI NGƯỜI CHƠI</h2>
+            <div class="players-scroll" id="playersContainer"></div>
+            <div class="button-group">
+                <button class="btn-secondary btn-sm" onclick="toggleLeaderboard()">🏆</button>
+                <button class="btn-secondary btn-sm" onclick="toggleKeywords()">🔑</button>
+                <button class="btn-danger" onclick="showFinalResult()">🏁 XEM KẾT QUẢ</button>
+                <button class="btn-secondary" onclick="restartGame()">🔄 VÁN MỚI</button>
+            </div>
+        </div>
+
+        <!-- Screen 5: White Hat Guess -->
+        <div class="screen" id="whiteHatGuess">
+            <h2 style="text-align:center; margin-bottom:20px; color: #4facfe;">👽 MŨ TRẮNG PHẢI ĐOÁN</h2>
+            <div class="info-box">
+                🎯 Mũ trắng phải đoán từ khóa của dân thường để thắng!
+            </div>
+            <div class="input-group">
+                <label>Nhập từ khóa mà bạn nghĩ:</label>
+                <input type="text" id="whiteHatGuessInput" placeholder="Nhập từ khóa..." autocomplete="off">
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="checkWhiteHatGuess()">✓ XÁC NHẬN</button>
+                <button class="btn-secondary" onclick="goToMainMenu()">❌ TỪ BỎ</button>
+            </div>
+        </div>
+
+        <!-- Screen 6: Final Result -->
+        <div class="screen" id="finalResult">
+            <h2 style="text-align:center; margin-bottom:20px;">🎊 KẾT QUẢ VÁN CHƠI</h2>
+            <div id="resultMessage" style="text-align: center; margin-bottom: 20px;"></div>
+            <h3 style="margin-top:20px; margin-bottom:15px; color:#667eea;">📊 DANH TÍNH CÁC NGƯỜI CHƠI:</h3>
+            <div id="resultContainer"></div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="goToMainMenu()">🏠 TRANG CHỦ</button>
+                <button class="btn-primary" onclick="restartGame()">🔄 CHƠI VÁN MỚI</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div class="modal" id="leaderboardModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleLeaderboard()">&times;</span>
+            <div class="modal-title">🏆 BẢNG XẾP HẠNG</div>
+            <div id="leaderboardContent"></div>
+        </div>
+    </div>
+
+    <!-- Keywords Modal -->
+    <div class="modal" id="keywordsModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleKeywords()">&times;</span>
+            <div class="modal-title">🔑 TỪ KHÓA TRONG VÁN NÀY</div>
+            <div id="keywordsContent" style="text-align: center; padding: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============ GAME STATE ============
+        let gameState = {
+            totalPlayers: 4,
+            spyCount: 1,
+            whiteCount: 1,
+            players: [],
+            currentRevealIndex: 0,
+            wordPairs: [],
+            currentWord: '',
+            civilianWord: '',
+            spyWord: '',
+            gameEnded: false,
+            whiteHatToGuess: null,
+            alivePlayers: []
+        };
+
+        let leaderboard = JSON.parse(localStorage.getItem('spyGameLeaderboard')) || {};
+
+        // ============ LOAD WORDS FROM JSON ============
+        async function loadWords() {
+            try {
+                const response = await fetch('words.json');
+                const data = await response.json();
+                gameState.wordPairs = data.wordPairs;
+                console.log('✅ Đã tải', gameState.wordPairs.length, 'cặp từ');
+            } catch (error) {
+                console.log('⚠️ Không tìm thấy words.json, dùng từ mặc định');
+                gameState.wordPairs = [
+                    ["Bánh mì", "Bánh bao"],
+                    ["Hà Nội", "Sài Gòn"],
+                    ["Mùa hè", "Mùa đông"],
+                    ["Mặt trời", "Mặt trăng"],
+                    ["Cafe", "Trà"]
+                ];
+            }
+        }
+
+        // ============ KEYBOARD SHORTCUTS ============
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'l' || e.key === 'L') toggleLeaderboard();
+            if (e.key === 'k' || e.key === 'K') toggleKeywords();
+        });
+
+        // ============ MODAL FUNCTIONS ============
+        function toggleLeaderboard() {
+            const modal = document.getElementById('leaderboardModal');
+            modal.classList.toggle('active');
+            if (modal.classList.contains('active')) {
+                updateLeaderboardDisplay();
+            }
+        }
+
+        function toggleKeywords() {
+            const modal = document.getElementById('keywordsModal');
+            modal.classList.toggle('active');
+            if (modal.classList.contains('active') && gameState.civilianWord) {
+                document.getElementById('keywordsContent').innerHTML = `
+                    <div style="font-size: 1.5em; margin: 20px 0;">
+                        <div style="margin: 20px 0;">
+                            <div style="color: #43e97b; font-size: 0.9em; margin-bottom: 5px;">📖 Từ của Dân Thường:</div>
+                            <div style="font-size: 2em; font-weight: bold; color: #43e97b;">${gameState.civilianWord}</div>
+                        </div>
+                        <div style="margin: 20px 0;">
+                            <div style="color: #f5576c; font-size: 0.9em; margin-bottom: 5px;">🕵️ Từ của Gián Điệp:</div>
+                            <div style="font-size: 2em; font-weight: bold; color: #f5576c;">${gameState.spyWord}</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function updateLeaderboardDisplay() {
+            const content = document.getElementById('leaderboardContent');
+            const sortedPlayers = Object.entries(leaderboard)
+                .map(([name, score]) => ({ name, score }))
+                .sort((a, b) => b.score - a.score);
+
+            if (sortedPlayers.length === 0) {
+                content.innerHTML = '<p style="color: #b0b8ff; text-align: center;">Chưa có dữ liệu</p>';
+                return;
+            }
+
+            let html = '';
+            sortedPlayers.forEach((player, index) => {
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '  ';
+                html += `
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">${medal}</div>
+                        <div class="leaderboard-name">${player.name}</div>
+                        <div class="leaderboard-score">${player.score} điểm</div>
+                    </div>
+                `;
+            });
+
+            content.innerHTML = html;
+        }
+
+        // ============ NAVIGATION FUNCTIONS ============
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goToMainMenu() {
+            gameState.gameEnded = false;
+            showScreen('mainMenu');
+        }
+
+        function goToNameInput() {
+            const total = parseInt(document.getElementById('totalPlayers').value);
+            const spy = parseInt(document.getElementById('spyCount').value);
+            const white = parseInt(document.getElementById('whiteCount').value);
+
+            if (total < 3) {
+                alert('❌ Tối thiểu 3 người chơi');
+                return;
+            }
+            if (spy + white >= total) {
+                alert('❌ Số Gián điệp + Mũ trắng phải < tổng số người');
+                return;
+            }
+
+            gameState.totalPlayers = total;
+            gameState.spyCount = spy;
+            gameState.whiteCount = white;
+
+            const container = document.getElementById('nameInputContainer');
+            container.innerHTML = '';
+            for (let i = 0; i < total; i++) {
+                const div = document.createElement('div');
+                div.className = 'player-input-group';
+                div.innerHTML = `
+                    <input type="text" id="playerName${i}" placeholder="Người chơi ${i + 1}" value="Người chơi ${i + 1}">
+                `;
+                container.appendChild(div);
+            }
+
+            showScreen('nameInput');
+        }
+
+        function addPlayer() {
+            const container = document.getElementById('nameInputContainer');
+            const newIndex = container.children.length;
+            const div = document.createElement('div');
+            div.className = 'player-input-group';
+            div.innerHTML = `
+                <input type="text" id="playerName${newIndex}" placeholder="Người chơi ${newIndex + 1}" value="Người chơi ${newIndex + 1}">
+            `;
+            container.appendChild(div);
+            gameState.totalPlayers++;
+            document.getElementById('totalPlayers').value = gameState.totalPlayers;
+        }
+
+        function removePlayer() {
+            const container = document.getElementById('nameInputContainer');
+            if (container.children.length > 3) {
+                container.removeChild(container.lastChild);
+                gameState.totalPlayers--;
+                document.getElementById('totalPlayers').value = gameState.totalPlayers;
+            } else {
+                alert('❌ Tối thiểu 3 người chơi');
+            }
+        }
+
+        function startGame() {
+            // Collect names
+            gameState.players = [];
+            for (let i = 0; i < gameState.totalPlayers; i++) {
+                const nameInput = document.getElementById(`playerName${i}`);
+                if (nameInput) {
+                    gameState.players.push({
+                        name: nameInput.value || `Người chơi ${i + 1}`,
+                        role: '',
+                        word: '',
+                        alive: true,
+                        index: i
+                    });
+                }
+            }
+
+            // Assign roles
+            const civilians = gameState.players.length - gameState.spyCount - gameState.whiteCount;
+            const roles = Array(civilians).fill('Dân thường')
+                .concat(Array(gameState.spyCount).fill('Gián điệp'))
+                .concat(Array(gameState.whiteCount).fill('Mũ trắng'));
+
+            // Shuffle roles
+            for (let i = roles.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [roles[i], roles[j]] = [roles[j], roles[i]];
+            }
+
+            // Pick random word pair
+            const pair = gameState.wordPairs[Math.floor(Math.random() * gameState.wordPairs.length)];
+            const flip = Math.random() > 0.5;
+            const [wordA, wordB] = flip ? [pair[0], pair[1]] : [pair[1], pair[0]];
+
+            gameState.civilianWord = wordA;
+            gameState.spyWord = wordB;
+
+            // Assign words and roles
+            gameState.players.forEach((player, index) => {
+                player.role = roles[index];
+                if (player.role === 'Dân thường') {
+                    player.word = wordA;
+                } else if (player.role === 'Gián điệp') {
+                    player.word = wordB;
+                } else {
+                    player.word = '???';
+                }
+            });
+
+            gameState.currentRevealIndex = 0;
+            gameState.gameEnded = false;
+            showWordReveal();
+        }
+
+        function showWordReveal() {
+            if (gameState.currentRevealIndex >= gameState.players.length) {
+                showDiscussion();
+                return;
+            }
+
+            const player = gameState.players[gameState.currentRevealIndex];
+            if (!player.alive) {
+                gameState.currentRevealIndex++;
+                showWordReveal();
+                return;
+            }
+
+            document.getElementById('playerNameDisplay').textContent = player.name;
+            document.getElementById('statusText').textContent = '🔐 Chuyền máy để xem từ bí mật';
+            document.getElementById('wordDisplay').style.display = 'none';
+            document.getElementById('revealBtn').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'none';
+
+            showScreen('wordReveal');
+        }
+
+        function revealWord() {
+            const player = gameState.players[gameState.currentRevealIndex];
+            document.getElementById('wordText').textContent = player.word;
+            document.getElementById('wordDisplay').style.display = 'block';
+            document.getElementById('statusText').textContent = '👆 Bạn đã xem được từ';
+            document.getElementById('revealBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function nextPlayer() {
+            gameState.currentRevealIndex++;
+            showWordReveal();
+        }
+
+        function randomizeOrder() {
+            gameState.alivePlayers = gameState.players.filter(p => p.alive);
+            for (let i = gameState.alivePlayers.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameState.alivePlayers[i], gameState.alivePlayers[j]] = [gameState.alivePlayers[j], gameState.alivePlayers[i]];
+            }
+            return gameState.alivePlayers;
+        }
+
+        function showDiscussion() {
+            const order = randomizeOrder();
+            const orderText = order.map(p => p.name).join(' ➔ ');
+            document.getElementById('orderList').textContent = orderText || 'Không có người sống';
+
+            const container = document.getElementById('playersContainer');
+            container.innerHTML = '';
+
+            gameState.players.forEach((player, index) => {
+                const div = document.createElement('div');
+                div.className = 'player-item' + (player.alive ? '' : ' eliminated');
+                
+                const aliveCount = gameState.players.filter(p => p.alive).length;
+                const spyCount = gameState.players.filter(p => p.alive && p.role === 'Gián điệp').length;
+
+                if (player.alive) {
+                    div.innerHTML = `
+                        <div class="player-name-text">${player.name}</div>
+                        <div class="player-info">
+                            <div style="font-size: 0.9em; color: #b0b8ff;">
+                                ${player.role === 'Dân thường' ? '👨' : player.role === 'Gián điệp' ? '🕵️' : '👽'}
+                                ${player.role}
+                            </div>
+                            <button class="btn-danger btn-sm" onclick="eliminatePlayer(${index})">❌ LOẠI</button>
+                        </div>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <div class="player-name-text">💀 ${player.name}</div>
+                        <div style="font-size: 0.9em; color: #b0b8ff;">Đã loại</div>
+                    `;
+                }
+                container.appendChild(div);
+            });
+
+            showScreen('discussion');
+        }
+
+        function eliminatePlayer(index) {
+            const player = gameState.players[index];
+            if (!confirm(`❓ Loại ${player.name}?`)) return;
+
+            player.alive = false;
+
+            // Check win/loss conditions
+            const aliveCount = gameState.players.filter(p => p.alive).length;
+            const spyCount = gameState.players.filter(p => p.alive && p.role === 'Gián điệp').length;
+            const civilianCount = gameState.players.filter(p => p.alive && p.role === 'Dân thường').length;
+            const whiteHatAlive = gameState.players.find(p => p.alive && p.role === 'Mũ trắng');
+
+            // Check if all spies are eliminated
+            if (spyCount === 0) {
+                // If white hat is alive, they must guess
+                if (whiteHatAlive) {
+                    gameState.whiteHatToGuess = whiteHatAlive;
+                    showScreen('whiteHatGuess');
+                    return;
+                }
+                endGame('Dân thường + Mũ trắng', ['Dân thường', 'Mũ trắng']);
+                return;
+            }
+
+            // Check if only 1 civilian and 1 spy remain
+            if (aliveCount === 2 && civilianCount === 1 && spyCount === 1) {
+                endGame('Gián điệp', ['Gián điệp']);
+                return;
+            }
+
+            // Check if white hat is eliminated
+            if (player.role === 'Mũ trắng') {
+                alert(`❌ ${player.name} là Mũ Trắng! Trò chơi tiếp tục...`);
+            }
+
+            showDiscussion();
+        }
+
+        function checkWhiteHatGuess() {
+            const guess = document.getElementById('whiteHatGuessInput').value.trim().toLowerCase();
+            const correctWord = gameState.civilianWord.toLowerCase();
+
+            if (guess === correctWord) {
+                alert('✅ Đúng! Mũ Trắng thắng ván này!');
+                endGame('Mũ trắng', ['Mũ trắng']);
+            } else {
+                alert(`❌ Sai! Từ đúng là "${gameState.civilianWord}"`);
+                endGame('Dân thường + Mũ trắng', ['Dân thường', 'Mũ trắng']);
+            }
+        }
+
+        function endGame(winTeam, winRoles) {
+            gameState.gameEnded = true;
+
+            // Calculate scores
+            gameState.players.forEach(player => {
+                if (!leaderboard[player.name]) {
+                    leaderboard[player.name] = 0;
+                }
+
+                if (winRoles.includes(player.role)) {
+                    if (player.role === 'Mũ trắng') {
+                        leaderboard[player.name] += 5;
+                    } else if (player.role === 'Dân thường' && player.alive) {
+                        leaderboard[player.name] += 3;
+                    } else if (player.role === 'Gián điệp' && player.alive) {
+                        leaderboard[player.name] += 4;
+                    } else {
+                        leaderboard[player.name] += 2;
+                    }
+                } else {
+                    leaderboard[player.name] += 0;
+                }
+            });
+
+            localStorage.setItem('spyGameLeaderboard', JSON.stringify(leaderboard));
+
+            // Display results
+            const resultMessage = document.getElementById('resultMessage');
+            const isWin = winTeam !== 'Gián điệp';
+            resultMessage.innerHTML = `
+                <div class="${isWin ? 'win-message' : 'lose-message'}">
+                    ${isWin ? '🎉' : '💔'} ${winTeam} THẮNG!
+                </div>
+            `;
+
+            showFinalResult();
+        }
+
+        function showFinalResult() {
+            const container = document.getElementById('resultContainer');
+            container.innerHTML = '';
+
+            gameState.players.forEach((player, index) => {
+                const div = document.createElement('div');
+                div.className = 'result-text';
+
+                let badgeClass = 'civilian';
+                if (player.role === 'Gián điệp') badgeClass = 'spy';
+                else if (player.role === 'Mũ trắng') badgeClass = 'white';
+
+                let score = 0;
+                if (leaderboard[player.name]) {
+                    score = leaderboard[player.name];
+                }
+
+                div.innerHTML = `
+                    <div class="result-name">🎭 ${player.name}</div>
+                    <div>Vai trò: <span class="badge ${badgeClass}">${player.role}</span></div>
+                    <div style="margin-top:8px; color:#b0b8ff;">Từ: <strong>${player.word}</strong></div>
+                    <div style="margin-top:8px; color:#667eea; font-weight: bold;">Tổng điểm: ${score} 🌟</div>
+                `;
+                container.appendChild(div);
+            });
+
+            showScreen('finalResult');
+        }
+
+        function restartGame() {
+            gameState.currentRevealIndex = 0;
+            gameState.gameEnded = false;
+            startGame();
+        }
+
+        // ============ INIT ============
+        async function init() {
+            await loadWords();
+            console.log('🎮 Game initialized! Nhấn L để xem bảng xếp hạng, K để xem từ khóa');
+        }
+
+        init();
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            const leaderboardModal = document.getElementById('leaderboardModal');
+            const keywordsModal = document.getElementById('keywordsModal');
+            if (event.target === leaderboardModal) {
+                leaderboardModal.classList.remove('active');
+            }
+            if (event.target === keywordsModal) {
+                keywordsModal.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
